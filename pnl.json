@@ -1,18 +1,18 @@
 {
-  "updated": "2026-11-28T01:27:29-08:00",
-  "balance": 22.37,
+  "updated": "2026-11-28T01:32:50-08:00",
+  "balance": 20.64,
   "start_balance": 30.0,
-  "total_pnl": 0.0058,
-  "win_rate": 45.5,
+  "total_pnl": -6.6662,
+  "win_rate": 35.7,
   "wins": 5,
-  "losses": 6,
+  "losses": 9,
   "today": {
     "date": "2026-11-28",
-    "pnl": -2.3207,
-    "trades": 7,
+    "pnl": -8.9927,
+    "trades": 10,
     "wins": 3,
-    "losses": 4,
-    "win_rate": 42.9
+    "losses": 7,
+    "win_rate": 30.0
   },
   "days": [
     {
@@ -26,12 +26,12 @@
     },
     {
       "date": "2026-11-28",
-      "pnl": -2.3207,
+      "pnl": -8.9927,
       "wins": 3,
-      "losses": 4,
-      "win_rate": 42.9,
+      "losses": 7,
+      "win_rate": 30.0,
       "best": 1.4475,
-      "worst": -1.8295
+      "worst": -3.133
     }
   ],
   "trades": [
@@ -153,6 +153,38 @@
       "result": "loss",
       "tag": "small",
       "mode": "activity"
+    },
+    {
+      "time": "2026-11-28T01:32:46-08:00",
+      "market": "XRP",
+      "side": "no",
+      "entry": 0.61,
+      "exit": 0.0,
+      "pnl": -3.133,
+      "result": "loss",
+      "mode": "edge"
+    },
+    {
+      "time": "2026-11-28T01:32:46-08:00",
+      "market": "ETH",
+      "side": "no",
+      "entry": 0.42,
+      "exit": 0.0,
+      "pnl": -1.748,
+      "result": "loss",
+      "tag": "small",
+      "mode": "activity"
+    },
+    {
+      "time": "2026-11-28T01:32:46-08:00",
+      "market": "BTC",
+      "side": "no",
+      "entry": 0.58,
+      "exit": 0.0,
+      "pnl": -1.791,
+      "result": "loss",
+      "tag": "small",
+      "mode": "activity"
     }
   ],
   "markets": {
@@ -160,13 +192,13 @@
       "label": "Gas \u00b7 AAA US avg",
       "price": 3.5305,
       "prev": 3.5476,
-      "as_of": "2026-11-28T01:31:44-08:00"
+      "as_of": "2026-11-28T01:32:51-08:00"
     },
     "gold": {
       "label": "Gold \u00b7 spot",
       "price": 3650.0,
-      "prev": 3655.96,
-      "as_of": "2026-11-28T01:31:44-08:00"
+      "prev": 3653.8,
+      "as_of": "2026-11-28T01:32:51-08:00"
     }
   }
 }

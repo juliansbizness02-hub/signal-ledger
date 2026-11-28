@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0b0d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="Live P&L ledger">
+  <title>Signal Ledger</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230a0b0d'/><path d='M8 22V10h3.2c2.6 0 4.2 1.4 4.2 3.6 0 1.5-.8 2.7-2.2 3.2L18 22h-3.2l-4-5h-.6V22H8zm3.2-8.2h.4c1 0 1.6-.6 1.6-1.5s-.6-1.4-1.6-1.4h-.4v2.9z' fill='%23e8e4d9'/><rect x='21' y='10' width='3' height='12' rx='0.5' fill='%233dd68c'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0b0d;
+      --bg-2: #101216;
+      --card: #15171c;
+      --line: #26292f;
+      --text: #f3f4f6;
+      --muted: #8b919c;
+      --dim: #5c616a;
+      --green: #3dd68c;
+      --green-dim: rgba(61, 214, 140, 0.14);
+      --red: #ff5d62;
+      --red-dim: rgba(255, 93, 98, 0.14);
+      --paper: #e8e4d9;
+      --safe: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+      min-height: 100%;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      padding: 20px 18px calc(32px + var(--safe));
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .brand {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--paper);
+    }
+    #fresh {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    #fresh.stale { color: var(--red); }
+
+    .hero { text-align: center; padding: 8px 0 28px; }
+    .hero-label {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    #totalPnl {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      line-height: 0.95;
+      font-size: clamp(64px, 18vw, 128px);
+      color: var(--muted);
+    }
+    #totalPnl.up { color: var(--green); }
+    #totalPnl.down { color: var(--red); }
+    #totalPnl.flash { animation: flash 0.6s ease; }
+    @keyframes flash {
+      0% { opacity: 0.45; transform: scale(0.985); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin: 28px 0 22px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 10px 12px;
+      text-align: center;
+    }
+    .stat .k {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .stat .v {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      font-size: clamp(16px, 4.6vw, 22px);
+      letter-spacing: -0.03em;
+    }
+
+    .ticker {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .tick {
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 14px 12px;
+      min-height: 84px;
+    }
+    .tick-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .sym {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      color: var(--paper);
+    }
+    .live {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+    .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--dim);
+    }
+    .dot.on { background: var(--green); box-shadow: 0 0 0 3px var(--green-dim); }
+    .dot.off { background: var(--red); }
+    .px {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      font-size: clamp(20px, 5.5vw, 26px);
+      letter-spacing: -0.03em;
+    }
+    .chg { font-variant-numeric: tabular-nums; font-size: 12px; margin-top: 2px; color: var(--muted); }
+    .chg.up { color: var(--green); }
+    .chg.down { color: var(--red); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px 16px 14px;
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--paper);
+      margin-bottom: 14px;
+    }
+    .today-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 8px;
+    }
+    .today-grid .cell .k {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .today-grid .cell .v {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      font-size: 20px;
+      letter-spacing: -0.03em;
+    }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+    th {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: right;
+    }
+    th:first-child, td:first-child { text-align: left; }
+    tr:last-child td { border-bottom: 0; }
+    td.up { color: var(--green); }
+    td.down { color: var(--red); }
+
+    .trades { display: flex; flex-direction: column; gap: 8px; }
+    .trade {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .trade:last-child { border-bottom: 0; padding-bottom: 2px; }
+    .trade .mkt {
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: -0.02em;
+    }
+    .trade .meta {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .trade .right { text-align: right; }
+    .trade .pnl {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .badge {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .badge.win { background: var(--green-dim); color: var(--green); }
+    .badge.loss { background: var(--red-dim); color: var(--red); }
+    .badge.open, .badge.pending { background: #1d2026; color: var(--muted); }
+
+    .empty {
+      color: var(--muted);
+      font-size: 14px;
+      padding: 8px 0 4px;
+    }
+    .err {
+      color: var(--red);
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    @media (max-width: 420px) {
+      .today-grid { grid-template-columns: 1fr 1fr; }
+      .today-grid .cell:first-child { grid-column: 1 / -1; }
+      th.opt, td.opt { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Signal Ledger</div>
+    <div id="fresh">loading…</div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-label">Total P&amp;L</div>
+    <div id="totalPnl">—</div>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><div class="k">Balance</div><div class="v" id="balance">—</div></div>
+    <div class="stat"><div class="k">Win rate</div><div class="v" id="winRate">—</div></div>
+    <div class="stat"><div class="k">W / L</div><div class="v" id="record">—</div></div>
+  </section>
+
+  <section class="ticker" aria-label="Live prices">
+    <div class="tick" id="tick-BTC">
+      <div class="tick-top">
+        <span class="sym">BTC</span>
+        <span class="live"><span class="dot" id="dot-BTC"></span><span id="live-BTC">off</span></span>
+      </div>
+      <div class="px" id="px-BTC">—</div>
+      <div class="chg" id="chg-BTC"></div>
+    </div>
+    <div class="tick" id="tick-XRP">
+      <div class="tick-top">
+        <span class="sym">XRP</span>
+        <span class="live"><span class="dot" id="dot-XRP"></span><span id="live-XRP">off</span></span>
+      </div>
+      <div class="px" id="px-XRP">—</div>
+      <div class="chg" id="chg-XRP"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Today</h2>
+    <div class="today-grid">
+      <div class="cell"><div class="k">P&amp;L</div><div class="v" id="todayPnl">—</div></div>
+      <div class="cell"><div class="k">Trades</div><div class="v" id="todayTrades">—</div></div>
+      <div class="cell"><div class="k">W / L</div><div class="v" id="todayRecord">—</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Daily history</h2>
+    <div id="daysWrap"><div class="empty">No days yet</div></div>
+  </section>
+
+  <section class="card">
+    <h2>Recent trades</h2>
+    <div id="tradesWrap"><div class="empty">No trades yet</div></div>
+  </section>
+  <div id="loadErr" class="err" hidden></div>
+
+  <script>
+  const usd = (n) => Math.abs(Number(n)).toLocaleString("en-US", { style: "currency", currency: "USD" });
+  const money = (n) => {
+    if (n == null || n === "") return "—";
+    const v = Number(n);
+    if (!Number.isFinite(v)) return "—";
+    return (v < 0 ? "−" : "") + usd(v);
+  };
+  const moneySigned = (n) => {
+    if (n == null || n === "") return "—";
+    const v = Number(n);
+    if (!Number.isFinite(v)) return "—";
+    if (v > 0) return "+" + usd(v);
+    if (v < 0) return "−" + usd(v);
+    return usd(v);
+  };
+  const cls = (n) => {
+    const v = Number(n);
+    if (!Number.isFinite(v) || v === 0) return "";
+    return v > 0 ? "up" : "down";
+  };
+  const pct = (n) => {
+    if (n == null || n === "") return "0%";
+    const v = Number(n);
+    if (!Number.isFinite(v)) return "0%";
+    const t = Number.isInteger(v) ? String(v) : v.toFixed(1).replace(/\.0$/, "");
+    return t + "%";
+  };
+  const parseTime = (value) => {
+    if (value == null || value === "") return null;
+    if (typeof value === "number") return new Date(value > 1e12 ? value : value * 1000);
+    const s = String(value).trim();
+    const d = new Date(s.endsWith("Z") || /[+-]\d\d:\d\d$/.test(s) ? s : s);
+    return Number.isNaN(d.getTime()) ? null : d;
+  };
+  const fmtTime = (value) => {
+    const d = parseTime(value);
+    if (!d) return String(value || "—");
+    return new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Los_Angeles",
+      month: "short", day: "numeric",
+      hour: "numeric", minute: "2-digit",
+      hour12: true
+    }).format(d) + " PT";
+  };
+  const fmtDay = (value) => {
+    if (!value) return "—";
+    const d = parseTime(String(value).length <= 10 ? value + "T12:00:00-08:00" : value);
+    if (!d) return String(value);
+    return new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Los_Angeles",
+      month: "short", day: "numeric"
+    }).format(d);
+  };
+
+  let lastUpdatedAt = null;
+  let lastPnlText = null;
+
+  const setText = (id, text, className) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = text;
+    if (className !== undefined) el.className = (el.className.split(" ").filter(c => c !== "up" && c !== "down" && c !== "flash").join(" ") + " " + className).trim();
+  };
+
+  function render(data) {
+    if (!data) return;
+    lastUpdatedAt = parseTime(data.updated) || new Date();
+    const pnl = data.total_pnl;
+    const pnlText = moneySigned(pnl);
+    const el = document.getElementById("totalPnl");
+    el.textContent = pnlText;
+    el.className = cls(pnl);
+    if (lastPnlText != null && lastPnlText !== pnlText) {
+      el.classList.add("flash");
+      setTimeout(() => el.classList.remove("flash"), 600);
+    }
+    lastPnlText = pnlText;
+
+    document.getElementById("balance").textContent = money(data.balance);
+    document.getElementById("winRate").textContent = pct(data.win_rate);
+    document.getElementById("record").textContent = (data.wins ?? 0) + " / " + (data.losses ?? 0);
+
+    const t = data.today || {};
+    const tp = document.getElementById("todayPnl");
+    tp.textContent = moneySigned(t.pnl);
+    tp.className = "v " + cls(t.pnl);
+    document.getElementById("todayTrades").textContent = t.trades ?? 0;
+    document.getElementById("todayRecord").textContent = (t.wins ?? 0) + " / " + (t.losses ?? 0);
+
+    const days = Array.isArray(data.days) ? data.days : [];
+    const daysWrap = document.getElementById("daysWrap");
+    if (!days.length) {
+      daysWrap.innerHTML = '<div class="empty">No days yet</div>';
+    } else {
+      const rows = days.map(d => {
+        const pcls = cls(d.pnl);
+        return `<tr>
+          <td>${escapeHtml(fmtDay(d.date))}</td>
+          <td class="${pcls}">${moneySigned(d.pnl)}</td>
+          <td>${d.wins ?? 0}</td>
+          <td>${d.losses ?? 0}</td>
+          <td>${pct(d.win_rate)}</td>
+          <td class="opt ${cls(d.best)}">${d.best == null ? "—" : moneySigned(d.best)}</td>
+          <td class="opt ${cls(d.worst)}">${d.worst == null ? "—" : moneySigned(d.worst)}</td>
+        </tr>`;
+      }).join("");
+      daysWrap.innerHTML = `<table>
+        <thead><tr>
+          <th>Date</th><th>P&amp;L</th><th>W</th><th>L</th><th>Win</th>
+          <th class="opt">Best</th><th class="opt">Worst</th>
+        </tr></thead>
+        <tbody>${rows}</tbody>
+      </table>`;
+    }
+
+    const trades = Array.isArray(data.trades) ? data.trades : [];
+    const tradesWrap = document.getElementById("tradesWrap");
+    if (!trades.length) {
+      tradesWrap.innerHTML = '<div class="empty">No trades yet</div>';
+    } else {
+      tradesWrap.innerHTML = '<div class="trades">' + trades.map(tr => {
+        const result = String(tr.result || "").toLowerCase();
+        const badge = result ? `<span class="badge ${escapeHtml(result)}">${escapeHtml(result)}</span>` : "";
+        const side = tr.side ? String(tr.side).toUpperCase() : "";
+        const entry = tr.entry == null ? "" : "in " + Number(tr.entry);
+        const exit = tr.exit == null ? "" : "out " + Number(tr.exit);
+        const meta = [fmtTime(tr.time), side, entry, exit].filter(Boolean).join(" · ");
+        return `<div class="trade">
+          <div>
+            <div class="mkt">${escapeHtml(tr.market || "—")}</div>
+            <div class="meta">${escapeHtml(meta)}</div>
+          </div>
+          <div class="right">
+            <div class="pnl ${cls(tr.pnl)}">${moneySigned(tr.pnl)}</div>
+            ${badge}
+          </div>
+        </div>`;
+      }).join("") + "</div>";
+    }
+    tickFresh();
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  function tickFresh() {
+    const el = document.getElementById("fresh");
+    if (!lastUpdatedAt) { el.textContent = "waiting…"; return; }
+    const sec = Math.max(0, Math.round((Date.now() - lastUpdatedAt.getTime()) / 1000));
+    el.textContent = "last updated " + sec + " sec ago";
+    el.classList.toggle("stale", sec > 120);
+  }
+
+  async function loadPnl() {
+    try {
+      const res = await fetch("pnl.json?" + Date.now(), { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      document.getElementById("loadErr").hidden = true;
+      render(data);
+    } catch (err) {
+      const box = document.getElementById("loadErr");
+      box.hidden = false;
+      box.textContent = "Could not load P&L data.";
+    }
+  }
+
+  // Coinbase Exchange websocket: ticker for BTC-USD and XRP-USD.
+  const prices = {
+    BTC: { last: null, open: null },
+    XRP: { last: null, open: null }
+  };
+  let ws = null;
+  let wsRetry = 1000;
+  let restTimer = null;
+
+  function fmtPx(sym, n) {
+    if (n == null || !Number.isFinite(n)) return "—";
+    if (sym === "XRP") {
+      return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+    }
+    return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function setLive(sym, on) {
+    const dot = document.getElementById("dot-" + sym);
+    const lab = document.getElementById("live-" + sym);
+    dot.className = "dot " + (on ? "on" : "off");
+    lab.textContent = on ? "live" : "off";
+  }
+
+  function paintTick(sym) {
+    const st = prices[sym];
+    document.getElementById("px-" + sym).textContent = fmtPx(sym, st.last);
+    const chg = document.getElementById("chg-" + sym);
+    if (st.last != null && st.open != null && st.open !== 0) {
+      const d = st.last - st.open;
+      const p = (d / st.open) * 100;
+      const sign = d > 0 ? "+" : d < 0 ? "−" : "";
+      chg.textContent = sign + Math.abs(d).toLocaleString("en-US", {
+        minimumFractionDigits: sym === "XRP" ? 4 : 2,
+        maximumFractionDigits: sym === "XRP" ? 4 : 2
+      }) + "  " + sign + Math.abs(p).toFixed(2) + "%";
+      chg.className = "chg " + cls(d);
+    } else {
+      chg.textContent = "";
+      chg.className = "chg";
+    }
+  }
+
+  function applyTicker(product, price, open24) {
+    const sym = product === "BTC-USD" ? "BTC" : product === "XRP-USD" ? "XRP" : null;
+    if (!sym) return;
+    const n = Number(price);
+    if (!Number.isFinite(n)) return;
+    prices[sym].last = n;
+    if (open24 != null && Number.isFinite(Number(open24))) prices[sym].open = Number(open24);
+    paintTick(sym);
+  }
+
+  function connectWs() {
+    if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
+    try {
+      ws = new WebSocket("wss://ws-feed.exchange.coinbase.com");
+    } catch (e) {
+      setLive("BTC", false); setLive("XRP", false);
+      startRestFallback();
+      return;
+    }
+    ws.onopen = () => {
+      wsRetry = 1000;
+      stopRestFallback();
+      ws.send(JSON.stringify({
+        type: "subscribe",
+        product_ids: ["BTC-USD", "XRP-USD"],
+        channels: ["ticker"]
+      }));
+    };
+    ws.onmessage = (ev) => {
+      let msg;
+      try { msg = JSON.parse(ev.data); } catch { return; }
+      if (msg.type !== "ticker" && msg.type !== "last_match") return;
+      applyTicker(msg.product_id, msg.price, msg.open_24h);
+      setLive("BTC", true);
+      setLive("XRP", true);
+    };
+    ws.onclose = () => {
+      setLive("BTC", false); setLive("XRP", false);
+      startRestFallback();
+      setTimeout(connectWs, wsRetry);
+      wsRetry = Math.min(wsRetry * 2, 15000);
+    };
+    ws.onerror = () => { try { ws.close(); } catch {} };
+  }
+
+  async function restTick() {
+    for (const pair of ["BTC-USD", "XRP-USD"]) {
+      try {
+        const res = await fetch("https://api.exchange.coinbase.com/products/" + pair + "/ticker", { cache: "no-store" });
+        if (!res.ok) continue;
+        const j = await res.json();
+        let open = j.open_24h;
+        if (open == null) {
+          try {
+            const s = await fetch("https://api.exchange.coinbase.com/products/" + pair + "/stats", { cache: "no-store" });
+            if (s.ok) { const st = await s.json(); open = st.open; }
+          } catch {}
+        }
+        applyTicker(pair, j.price, open);
+      } catch {}
+    }
+  }
+
+  function startRestFallback() {
+    if (restTimer) return;
+    restTick();
+    restTimer = setInterval(restTick, 1000);
+  }
+  function stopRestFallback() {
+    if (restTimer) { clearInterval(restTimer); restTimer = null; }
+  }
+
+  loadPnl();
+  setInterval(loadPnl, 10000);
+  setInterval(tickFresh, 1000);
+  connectWs();
+  </script>
+</body>
+</html>

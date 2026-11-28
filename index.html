@@ -264,7 +264,7 @@
       text-transform: uppercase;
     }
     .badge.win { background: var(--green-dim); color: var(--green); }
-    .badge.loss { background: var(--red-dim); color: var(--red); }
+    .badge.loss, .badge.stop { background: var(--red-dim); color: var(--red); }
     .badge.open, .badge.pending { background: #1d2026; color: var(--muted); }
 
     .empty {
@@ -317,6 +317,19 @@
       </div>
       <div class="px" id="px-XRP">—</div>
       <div class="chg" id="chg-XRP"></div>
+    </div>
+  </section>
+
+  <section class="ticker" aria-label="Gas and gold">
+    <div class="tick" id="tick-GAS">
+      <div class="tick-top"><span class="sym">GAS · AAA US AVG</span></div>
+      <div class="px" id="px-GAS">—</div>
+      <div class="chg" id="chg-GAS"></div>
+    </div>
+    <div class="tick" id="tick-GOLD">
+      <div class="tick-top"><span class="sym">GOLD · SPOT</span></div>
+      <div class="px" id="px-GOLD">—</div>
+      <div class="chg" id="chg-GOLD"></div>
     </div>
   </section>
 
@@ -423,6 +436,8 @@
     document.getElementById("winRate").textContent = pct(data.win_rate);
     document.getElementById("record").textContent = (data.wins ?? 0) + " / " + (data.losses ?? 0);
 
+    paintMarkets(data.markets || {});
+
     const t = data.today || {};
     const tp = document.getElementById("todayPnl");
     tp.textContent = moneySigned(t.pnl);
@@ -470,7 +485,7 @@
         const meta = [fmtTime(tr.time), side, entry, exit].filter(Boolean).join(" · ");
         return `<div class="trade">
           <div>
-            <div class="mkt">${escapeHtml(tr.market || "—")}</div>
+            <div class="mkt">${escapeHtml(mktName(tr.market))}</div>
             <div class="meta">${escapeHtml(meta)}</div>
           </div>
           <div class="right">
@@ -481,6 +496,28 @@
       }).join("") + "</div>";
     }
     tickFresh();
+  }
+
+  const MKT_LABEL = { GAS: "Gas", GOLD: "Gold" };
+  const mktName = (m) => MKT_LABEL[String(m || "").toUpperCase()] || m || "—";
+
+  function paintMarkets(m) {
+    for (const [key, id, dec] of [["gas", "GAS", 4], ["gold", "GOLD", 2]]) {
+      const d = m[key];
+      const px = document.getElementById("px-" + id);
+      const chg = document.getElementById("chg-" + id);
+      if (!d || d.price == null) { px.textContent = "—"; chg.textContent = ""; chg.className = "chg"; continue; }
+      const fmt = (n) => "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+      px.textContent = fmt(d.price);
+      if (d.prev != null && Number(d.prev) !== 0) {
+        const diff = Number(d.price) - Number(d.prev);
+        const p = diff / Number(d.prev) * 100;
+        const sign = diff > 0 ? "+" : diff < 0 ? "−" : "";
+        chg.textContent = sign + Math.abs(diff).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) +
+          "  " + sign + Math.abs(p).toFixed(2) + "%" + (key === "gas" ? " vs yesterday" : " 24h");
+        chg.className = "chg " + cls(diff);
+      } else { chg.textContent = ""; chg.className = "chg"; }
+    }
   }
 
   function escapeHtml(s) {

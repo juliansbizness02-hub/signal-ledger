@@ -1,19 +1,39 @@
 {
-  "updated": "2026-11-27T19:40:39-08:00",
+  "updated": "2026-11-27T19:46:43-08:00",
   "balance": 31.02,
   "start_balance": 30.0,
-  "total_pnl": 0.0,
-  "win_rate": 0.0,
-  "wins": 0,
+  "total_pnl": 1.4755,
+  "win_rate": 100.0,
+  "wins": 1,
   "losses": 0,
   "today": {
     "date": "2026-11-27",
-    "pnl": 0.0,
-    "trades": 0,
-    "wins": 0,
+    "pnl": 1.4755,
+    "trades": 1,
+    "wins": 1,
     "losses": 0,
-    "win_rate": 0.0
+    "win_rate": 100.0
   },
-  "days": [],
-  "trades": []
+  "days": [
+    {
+      "date": "2026-11-27",
+      "pnl": 1.4755,
+      "wins": 1,
+      "losses": 0,
+      "win_rate": 100.0,
+      "best": 1.4755,
+      "worst": 1.4755
+    }
+  ],
+  "trades": [
+    {
+      "time": "2026-11-27T19:46:42-08:00",
+      "market": "BTC",
+      "side": "yes",
+      "entry": 0.69,
+      "exit": 1.0,
+      "pnl": 1.4755,
+      "result": "win"
+    }
+  ]
 }

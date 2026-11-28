@@ -266,6 +266,7 @@
     .badge.win { background: var(--green-dim); color: var(--green); }
     .badge.loss, .badge.stop { background: var(--red-dim); color: var(--red); }
     .badge.open, .badge.pending { background: #1d2026; color: var(--muted); }
+    .badge.small { background: #1d2026; color: var(--muted); margin-left: 4px; }
 
     .empty {
       color: var(--muted);
@@ -479,6 +480,8 @@
       tradesWrap.innerHTML = '<div class="trades">' + trades.map(tr => {
         const result = String(tr.result || "").toLowerCase();
         const badge = result ? `<span class="badge ${escapeHtml(result)}">${escapeHtml(result)}</span>` : "";
+        const isSmall = tr.tag === "small" || tr.mode === "activity";
+        const small = isSmall ? '<span class="badge small">small</span>' : "";
         const side = tr.side ? String(tr.side).toUpperCase() : "";
         const entry = tr.entry == null ? "" : "in " + Number(tr.entry);
         const exit = tr.exit == null ? "" : "out " + Number(tr.exit);
@@ -490,7 +493,7 @@
           </div>
           <div class="right">
             <div class="pnl ${cls(tr.pnl)}">${moneySigned(tr.pnl)}</div>
-            ${badge}
+            ${badge}${small}
           </div>
         </div>`;
       }).join("") + "</div>";

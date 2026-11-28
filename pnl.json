@@ -1,17 +1,18 @@
 {
-  "updated": "2026-11-27T18:24:54-08:00",
-  "balance": 30,
-  "start_balance": 30,
-  "total_pnl": 0,
-  "win_rate": 0,
+  "updated": "2026-11-27T18:34:43-08:00",
+  "balance": 30.02,
+  "start_balance": 30.0,
+  "total_pnl": 0.0,
+  "win_rate": 0.0,
   "wins": 0,
   "losses": 0,
   "today": {
     "date": "2026-11-27",
-    "pnl": 0,
+    "pnl": 0.0,
     "trades": 0,
     "wins": 0,
-    "losses": 0
+    "losses": 0,
+    "win_rate": 0.0
   },
   "days": [],
   "trades": []

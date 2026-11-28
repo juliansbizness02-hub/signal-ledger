@@ -1,18 +1,18 @@
 {
-  "updated": "2026-11-27T23:57:53-08:00",
-  "balance": 30.04,
+  "updated": "2026-11-28T00:00:49-08:00",
+  "balance": 28.49,
   "start_balance": 30.0,
-  "total_pnl": 2.3265,
-  "win_rate": 50.0,
+  "total_pnl": 0.497,
+  "win_rate": 40.0,
   "wins": 2,
-  "losses": 2,
+  "losses": 3,
   "today": {
-    "date": "2026-11-27",
-    "pnl": 2.3265,
-    "trades": 4,
-    "wins": 2,
-    "losses": 2,
-    "win_rate": 50.0
+    "date": "2026-11-28",
+    "pnl": -1.8295,
+    "trades": 1,
+    "wins": 0,
+    "losses": 1,
+    "win_rate": 0.0
   },
   "days": [
     {
@@ -23,6 +23,15 @@
       "win_rate": 50.0,
       "best": 3.2215,
       "worst": -1.8805
+    },
+    {
+      "date": "2026-11-28",
+      "pnl": -1.8295,
+      "wins": 0,
+      "losses": 1,
+      "win_rate": 0.0,
+      "best": -1.8295,
+      "worst": -1.8295
     }
   ],
   "trades": [
@@ -67,6 +76,17 @@
       "result": "loss",
       "tag": "small",
       "mode": "activity"
+    },
+    {
+      "time": "2026-11-28T00:00:44-08:00",
+      "market": "XRP",
+      "side": "no",
+      "entry": 0.35,
+      "exit": 0.0,
+      "pnl": -1.8295,
+      "result": "loss",
+      "tag": "small",
+      "mode": "activity"
     }
   ],
   "markets": {
@@ -74,13 +94,13 @@
       "label": "Gas \u00b7 AAA US avg",
       "price": 3.5476,
       "prev": 3.5554,
-      "as_of": "2026-11-27T23:57:54-08:00"
+      "as_of": "2026-11-28T00:00:50-08:00"
     },
     "gold": {
       "label": "Gold \u00b7 spot",
       "price": 3650.0,
-      "prev": 3642.67,
-      "as_of": "2026-11-27T23:57:54-08:00"
+      "prev": 3664.5,
+      "as_of": "2026-11-28T00:00:50-08:00"
     }
   }
 }
